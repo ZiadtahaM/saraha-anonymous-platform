@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>saraha-anonymous-platform</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>saraha-anonymous-platform</h1>
+<p class="desc">Fullstack anonymous feedback and social messaging platform built with Node.js, E</p>
+
+<article><h1>Saraha Anonymous Platform</h1>
+<p>An anonymous inbox API. Every user gets a public link. Anyone can send them a message without an account, and the owner reads, answers publicly, blocks or reports it. Built with Node.js, Express and MongoDB.</p>
+<h2>What works</h2>
+<p>Verified by the test suite in <code class="notranslate">test/api.test.js</code> (9 tests, run against an in-memory MongoDB):</p>
+<ul>
+<li>Register and login with Joi validation, bcrypt password hashing and short-lived JWTs</li>
+<li>Public profile at <code class="notranslate">GET /api/users/:username</code> showing the username, whether the inbox is open, and publicly answered messages only</li>
+<li>Anonymous send at <code class="notranslate">POST /api/users/:username/messages</code>, no login, 500 character limit, 5 messages per 10 minutes per address</li>
+<li>Inbox with pagination and an unread filter, mark as read, delete</li>
+<li>Answer a message to show it on the public profile</li>
+<li>Block a sender and report a message. The sender is stored only as an HMAC of the IP and is never returned by any endpoint</li>
+<li>Owner switch to close the inbox, and delete account (removes the user and all their messages)</li>
+<li>Helmet headers, 10kb body limit, rate limiting on login and register</li>
+</ul>
+<h2>API</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code class="notranslate">/api/auth/register</code></td>
+<td>no</td>
+<td>create account</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code class="notranslate">/api/auth/login</code></td>
+<td>no</td>
+<td>get a token</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code class="notranslate">/api/users/:username</code></td>
+<td>no</td>
+<td>public profile and answers</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code class="notranslate">/api/users/:username/messages</code></td>
+<td>no</td>
+<td>send anonymous message</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code class="notranslate">/api/users/me</code></td>
+<td>yes</td>
+<td>own account</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code class="notranslate">/api/users/me/settings</code></td>
+<td>yes</td>
+<td>open or close inbox</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code class="notranslate">/api/users/me</code></td>
+<td>yes</td>
+<td>delete account and messages</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code class="notranslate">/api/messages</code></td>
+<td>yes</td>
+<td>inbox (<code class="notranslate">page</code>, <code class="notranslate">limit</code>, <code class="notranslate">unread=true</code>)</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code class="notranslate">/api/messages/:id/read</code></td>
+<td>yes</td>
+<td>mark read</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code class="notranslate">/api/messages/:id/answer</code></td>
+<td>yes</td>
+<td>answer publicly</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code class="notranslate">/api/messages/:id/report</code></td>
+<td>yes</td>
+<td>flag a message</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code class="notranslate">/api/messages/:id/block</code></td>
+<td>yes</td>
+<td>block the sender</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code class="notranslate">/api/messages/:id</code></td>
+<td>yes</td>
+<td>delete a message</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>Run it</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">cp .env.example .env   <span class="pl-c"><span class="pl-c">#</span> set MONGO_URI, JWT_SECRET, FINGERPRINT_SECRET</span>
+npm install
+npm start
+npm <span class="pl-c1">test</span></pre></div>
+<h2>Not built yet</h2>
+<ul>
+<li>No frontend, this is the API only</li>
+<li>No email verification or password reset</li>
+<li>No Google login, OTP email or image upload. The unfinished prototype files for those were removed from the repo</li>
+<li>No content moderation beyond block and report, and reports are only flagged, nothing reviews them yet</li>
+<li>Rate limits are in memory, so they reset on restart and do not share state across instances</li>
+</ul>
+<h2>Licence</h2>
+<p>ISC</p></article>
+<footer><a href="https://github.com/ZiadtahaM/saraha-anonymous-platform">View on GitHub</a></footer>
+</main></body></html>
