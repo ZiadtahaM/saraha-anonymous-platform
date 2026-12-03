@@ -1,5 +1,11 @@
 # Saraha Anonymous Platform
 
+## Live Demo
+
+https://saraha-anonymous-platform.vercel.app
+
+This is an API with no front end. Try GET /health, then POST /api/auth/register. It runs on a demo-only database; data may be reset at any time.
+
 An anonymous inbox API. Every user gets a public link. Anyone can send them a message without an account, and the owner reads, answers publicly, blocks or reports it. Built with Node.js, Express and MongoDB.
 
 ## What works
