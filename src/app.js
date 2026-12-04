@@ -10,6 +10,7 @@ export function createApp() {
   app.use(helmet());
   app.use(express.json({ limit: '10kb' }));
 
+  app.get('/', (req, res) => res.json({ name: 'Saraha anonymous messaging API', health: '/health' }));
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
