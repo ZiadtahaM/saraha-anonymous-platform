@@ -10,7 +10,12 @@ export function createApp() {
   app.use(helmet());
   app.use(express.json({ limit: '10kb' }));
 
-  app.get('/', (req, res) => res.json({ name: 'Saraha anonymous messaging API', health: '/health' }));
+  app.get('/', (req, res) => res.json({
+    name: 'Saraha anonymous messaging API',
+    health: '/health',
+    note: 'JSON API. The hosted instance may run without a database, in which case /api/* returns 503.',
+    endpoints: ['/api/auth', '/api/users', '/api/messages']
+  }));
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
