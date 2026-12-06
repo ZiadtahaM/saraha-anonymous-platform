@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import helmet from 'helmet';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
@@ -17,6 +18,24 @@ export function createApp() {
     endpoints: ['/api/auth', '/api/users', '/api/messages']
   }));
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
+  // The hosted instance may run without a database. Connect lazily and answer
+  // 503 on data routes instead of letting the function crash.
+  app.use('/api', async (req, res, next) => {
+    if (mongoose.connection.readyState === 1) return next();
+    if (!process.env.MONGO_URI) {
+      return res.status(503).json({
+        error: 'Database not configured on this deployment',
+        detail: 'This instance runs without MONGO_URI, so the data endpoints are unavailable. Run it locally with a MongoDB instance to exercise them.',
+      });
+    }
+    try {
+      await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+      return next();
+    } catch (err) {
+      return res.status(503).json({ error: 'Database unavailable', detail: err.message });
+    }
+  });
+
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/messages', messageRoutes);
