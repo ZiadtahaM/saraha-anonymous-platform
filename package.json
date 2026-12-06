@@ -2,11 +2,11 @@
   "name": "saraha-anonymous-platform",
   "version": "1.1.0",
   "description": "Anonymous inbox API: each user gets a public link, anyone can send them an anonymous message, the owner reads, answers publicly, blocks and reports.",
-  "main": "server.js",
+  "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
+    "start": "node index.js",
+    "dev": "nodemon index.js",
     "test": "node --test --test-concurrency=1 test/api.test.js"
   },
   "license": "ISC",
