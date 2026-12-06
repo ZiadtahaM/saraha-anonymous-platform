@@ -29,3 +29,7 @@ export function createApp() {
   });
   return app;
 }
+
+// Vercel's Express preset imports the entry module and serves its default export.
+const app = createApp();
+export default app;
